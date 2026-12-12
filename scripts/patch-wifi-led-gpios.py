@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""恢复 R10 / H10-CU 的 2.4G + 5G WiFi 面板灯（DT 驱动的 rtw89 AP LED）。
+"""恢复 PT1570 R10/H10-CU 与 TYFCA1 的 2.4G + 5G WiFi 面板灯（DT 驱动的 rtw89 AP LED）。
 
 来源：https://github.com/xcc360/PT1570-R10-Actions（commit 22ad39b8a1）
 原作者 xcc360，SPDX-License-Identifier: GPL-2.0-only。
@@ -12,7 +12,8 @@
   读取子节点的 reg (GPIO 8..15) / label / active-low。
   官方 R10/H10-CU DTS 从来没有这个节点 → 软件层没有任何 WiFi LED → 灯不亮。
 
-修法：在 &pcie0_port (5G) / &pcie1_port (2.4G) 的 wifi@0,0 节点内补 leds 子节点：
+修法：在 &pcie0_port (5G) 与 &pcie1_port / &pcie2_port (2.4G) 的 wifi@0,0 节点内补 leds 子节点
+（TYFCA1 的 2.4G 走 pcie2；脚本按 DTS 中实际存在的端口处理，缺失端口会跳过）：
       reg = <8>          —— 对应老补丁硬编码的 GPIO8
       label              —— LED_WLAN_5G / LED_WLAN_2G（与老补丁同名）
       active-low         —— 低电平点亮（老补丁语义）
@@ -44,6 +45,7 @@ LEDS_TMPL = """
 PORTS = [
     ("&pcie0_port", "LED_WLAN_5G", "phy1radio"),
     ("&pcie1_port", "LED_WLAN_2G", "phy0radio"),
+    ("&pcie2_port", "LED_WLAN_2G", "phy0radio"),
 ]
 
 
@@ -51,6 +53,11 @@ def insert_into_port(text: str, port: str, label: str, trigger: str, path: str) 
     # 定位端口覆盖块
     start = text.find(port + " {")
     if start < 0:
+        # 同一颗灯可能挂在另一个 PCIe 端口（TYFCA1 的 2.4G 在 pcie2，PT1570 在 pcie1）。
+        # 若该灯已由另一个端口处理，当前端口缺失是正常的，直接跳过。
+        if label in text:
+            print(f"  {label}: port {port} absent, already handled by another port")
+            return text
         raise SystemExit(f"ERROR: {path} missing node {port}")
     # wifi@0,0 节点（上游两套源码均带 wifi5g:/wifi2g: label）
     w = text.find("wifi@0,0 {", start)

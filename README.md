@@ -13,6 +13,7 @@ Realtek RTL9617C 机型云编译仓库。本仓库只保存编译配置、补丁
 | 云编译选项 | Profile | 型号 | DTS |
 | --- | --- | --- | --- |
 | `tyfza1` | `tianyi_tyfza1_2p5g` | 天翼 TYFZA1 2.5G | `rtl9617c-tianyi-tyfza1-2p5g.dts` |
+| `tyfca1-2p5g` | `tianyi_tyfca1_2p5g` | 天翼 TYFCA1 2.5G GPON ONT | `rtl9617c-tianyi-tyfca1-2p5g.dts` |
 | `pt1500-h10` | `youhua_pt1500_h10_2p5g` | 优华 PT1500-H10 2.5G | `rtl9617c-pt1500-h10-2p5g.dts` |
 | `pt1500-h01` | `youhua_pt1500_h01_2p5g` | 优华 PT1500-H01 2.5G | `rtl9617c-pt1500-h01-2p5g.dts` |
 | `pt1570-h10-cu` | `youhua_pt1570_h10_cu_2p5g` | 优华 PT1570-H10-CU 2.5G | `rtl9617c-pt1570-h10-cu.dts` |
@@ -30,10 +31,10 @@ Realtek RTL9617C 机型云编译仓库。本仓库只保存编译配置、补丁
 configs/common.config         # 通用配置（含可选插件开关示例）
 configs/<profile>.config      # 每个机型的 Target Profile 配置
 diy-part1.sh                  # 拉取可选插件到 package/custom
-diy-part2.sh                  # 时区 / 固件版本 / LuCI 语言主题 / PT1570 灯与按钮定制
+diy-part2.sh                  # 时区 / 固件版本 / LuCI 语言主题 / PT1570 与 TYFCA1 WiFi 灯兜底
 files/                        # 自定义覆盖层，prepare-config.sh 复制到源码根
   www/luci-static/resources/view/status/include/10_system.js
-                              # LuCI 首页：CPU/PON 温度、CPU 频率与占用率
+                              # LuCI 首页：PON 温度、CPU 频率与占用率（CPU 温度由 toys 挂件提供）
 patches/                      # 额外补丁，路径与上游源码树一致
 scripts/build.sh              # 本地一键编译
 scripts/prepare-config.sh     # 生成 .config + 应用补丁 + 复制 files/
@@ -52,6 +53,6 @@ scripts/defconfig.sh          # 唯一一次 defconfig，并校验目标/机型
 
 - `diy-part1.sh`：`plugins=common` 拉 passwall / smartdns / mosdns / taskplan / nikki / fluent；`all` 拉全部 13 个插件；也可填空格分隔的包名。拉取到 `package/custom/`，源码树已有同名包会跳过，拉取失败只告警不中断编译。
 - **拉了包不等于会编译**：还要在 `configs/common.config` 里取消对应 `CONFIG_PACKAGE_xxx=y` 的注释。
-- `diy-part2.sh`：默认时区 `CST-8 / Asia/Shanghai`（含升级保留配置的 uci-defaults）、**主机名按机型名生成**（`PROFILE` 去掉 4GE/2P5G/CU/CT/ASIC 后缀，如 `PT1570-H10`、`PT1500-H01`、`TYFZA1`）、LuCI 默认语言 zh_cn 与 Argon 主题兜底、PT1570 R10/H10-CU 的 WiFi 面板灯 trigger 兜底、**固件版本只追加构建时间**（不带作者）。**5G WiFi 设置（国家码 / 信道 / 频宽）完全沿用上游源码默认值，不做覆盖。** 按钮映射沿用上游（`KEY_RFKILL` / `KEY_LIGHTS_TOGGLE`），不做覆盖。
-- **LuCI 首页温度 / 频率**（`files/` 覆盖层）：状态 → 总览显示 `CPU:xx °C , PON:xx °C` 一行，型号后追加 `(网口类别 , 频率 , CPU 占用)`，覆盖全部机型。数据来自 `luci-app-rtl9617c-pon` 提供的两个 ubus 对象（`luci.rtl9617c-system` / `luci.rtl9617c-pon`），前端源自 `xcc360/PT1570-R10-Actions`；不额外覆盖 ucode，避免影响「系统 → CPU 频率」调频面板。数据不可用时降级显示 `—`。
+- `diy-part2.sh`：默认时区 `CST-8 / Asia/Shanghai`（含升级保留配置的 uci-defaults）、**主机名按机型名生成**（`PROFILE` 去掉 4GE/2P5G/CU/CT/ASIC 后缀，如 `PT1570-H10`、`PT1500-H01`、`TYFZA1`）、LuCI 默认语言 zh_cn 与 Argon 主题兜底、PT1570 R10/H10-CU 与 TYFCA1 的 WiFi 面板灯 trigger 兜底、**固件版本只追加构建时间**（不带作者）。**5G WiFi 设置（国家码 / 信道 / 频宽）完全沿用上游源码默认值，不做覆盖。** 按钮映射沿用上游（`KEY_RFKILL` / `KEY_LIGHTS_TOGGLE`），不做覆盖。
+- **LuCI 首页温度 / 频率**：CPU 温度行由 toys feed 的 `luci-app-rtl9617c-status-temp` 挂件提供（已在 `common.config` 启用）；`files/` 覆盖层保留 PON 温度行（标签 `PON 温度`），型号后追加 `(网口类别 , 频率 , CPU 占用)`，覆盖全部机型。数据来自 `luci-app-rtl9617c-pon` 提供的 ubus 对象，前端源自 `xcc360/PT1570-R10-Actions`；不额外覆盖 ucode，避免影响「系统 → CPU 频率」调频面板。数据不可用时降级显示 `—`。
 - 需要额外开机文件可在本仓库创建 `files/`，`prepare-config.sh` 会复制到上游源码根目录。

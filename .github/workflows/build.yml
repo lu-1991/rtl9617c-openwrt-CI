@@ -33,6 +33,7 @@ on:
         options:
           - all
           - tyfza1
+          - tyfca1-2p5g
           - tyfza1-4ge
           - tyfza1-2p5g-asic
           - tyfza1-4ge-asic
@@ -113,6 +114,7 @@ jobs:
           set -euo pipefail
           ALL='[
             {"key":"tyfza1","profile":"tianyi_tyfza1_2p5g","name":"TYFZA1-2.5G","src":"both"},
+            {"key":"tyfca1-2p5g","profile":"tianyi_tyfca1_2p5g","name":"TYFCA1-2.5G","src":"both"},
             {"key":"pt1500-h10","profile":"youhua_pt1500_h10_2p5g","name":"PT1500-H10-2.5G","src":"both"},
             {"key":"pt1500-h01","profile":"youhua_pt1500_h01_2p5g","name":"PT1500-H01-2.5G","src":"both"},
             {"key":"pt1570-h10-cu","profile":"youhua_pt1570_h10_cu_2p5g","name":"PT1570-H10-CU-2.5G","src":"both"},
