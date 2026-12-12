@@ -221,7 +221,7 @@ WLEOF
 esac
 
 # 3. 固件版本信息：只追加构建时间（不带作者）
-[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%Y-%m-%d %H:%M')"
+[ -z "$FW_BUILD_TIME" ] && FW_BUILD_TIME="$(TZ="${TZ:-Asia/Shanghai}" date '+%m-%d')"
 VER_CODE="$(sed -n 's/^CONFIG_VERSION_CODE="\(.*\)"$/\1/p' .config 2>/dev/null || true)"
 if [ -n "$VER_CODE" ]; then
   DESC_BODY='%D %V %C'
